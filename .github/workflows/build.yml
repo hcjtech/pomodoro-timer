@@ -1,0 +1,49 @@
+name: Build & Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: '版本号 (例如 v1.0.0)'
+        required: true
+        default: 'v1.0.0'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install PyInstaller
+        run: pip install pyinstaller
+
+      - name: Build exe
+        run: pyinstaller --onefile --windowed --name pomodoro pomodoro.py
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.event.inputs.version }}
+          name: "番茄钟 ${{ github.event.inputs.version }}"
+          files: dist/pomodoro.exe
+          body: |
+            ## 🍅 番茄钟 Pomodoro Timer
+
+            直接下载 `pomodoro.exe`，双击运行，无需安装任何软件。
+
+            ### 功能
+            - 专注 25 分钟 / 短休 5 分钟 / 长休 15 分钟
+            - 圆形进度环，三色模式切换
+            - 完成提示音
+            - ⚙ 可自定义所有时长
+            - 快捷键：空格开始/暂停，Esc 重置
